@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cloud Resource Allocation Dashboard</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #eef2f7;
+            margin: 0;
+        }
+
+        header {
+            background: #172554;
+            color: white;
+            padding: 22px;
+            text-align: center;
+        }
+
+        .container {
+            padding: 30px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 3px 10px #ccc;
+        }
+
+        .card h2 {
+            color: #2563eb;
+        }
+
+        .card p {
+            color: #555;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        @media (max-width: 600px) {
+            .cards {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Cloud Resource Allocation</h1>
+    <p>Intelligent Resource Monitoring Dashboard</p>
+</header>
+
+<div class="container">
+
+    <h2>Welcome to Dashboard</h2>
+
+    <div class="cards">
+
+        <div class="card">
+            <h2>CPU Monitoring</h2>
+            <p>Monitor CPU utilization</p>
+            <a href="/cpu"><button type="button">View Details</button></a>
+        </div>
+
+        <div class="card">
+    <h2>Memory Monitoring</h2>
+    <p>Monitor memory usage</p>
+    <a href="/memory">
+        <button type="button">View Details</button>
+    </a>
+</div>
+
+        <div class="card">
+            <h2>Load Balancing</h2>
+            <p>Monitor workload distribution</p>
+            <a href="/load-balancing">
+                <button type="button">View Details</button>
+            </a>
+        </div>
+
+        <div class="card">
+            <h2>Resource Allocation</h2>
+            <p>View resource allocation status</p>
+            <a href="/allocation/">
+                <button type="button">View Details</button>
+                </a>
+        </div>
+    <div class="card">
+        <h2>Automatic Scaling</h2>
+        <p>Monitor and manage server capacity automatically</p>
+        <a href="/auto-scaling">
+                <button type="button">View <Details></button>
+                </a>
+        </div>
+
+        </a>
+        <div class="card">
+    <h2>LSTM Prediction</h2>
+    <p>CPU: <input id="cpuInput" type="number" value="65"></p>
+<p>Memory: <input id="memoryInput" type="number" value="70"></p>
+<button onclick="predict()">Predict</button> 
+    <p>Predicted CPU: <span id="lstmCpu">Loading...</span>%</p>
+    <p>Predicted Memory: <span id="lstmMemory">Loading...</span>%</p>
+    <p>Predicted Demand: <span id="lstmDemand">Loading...</span>%</p>
+    <p>Status: <span id="lstmStatus">Loading...</span></p>
+</div>
+    </div>
+    
+    </div>
+</div>
+
+<script>
+function predict() {
+    let cpu = document.getElementById("cpuInput").value;
+    let memory = document.getElementById("memoryInput").value;
+    fetch(`/api/lstm-prediction?cpu=${cpu}&memory=${memory}`)
+    .then(r => r.json())
+    .then(d => {
+        document.getElementById("lstmCpu").innerText = d.predicted_cpu;
+        document.getElementById("lstmMemory").innerText = d.predicted_memory;
+        document.getElementById("lstmDemand").innerText = d.predicted_demand;
+        let s = document.getElementById("lstmStatus");
+        s.innerText = d.status;
+        s.style.color = d.status == "Critical" ? "red" : d.status == "High" ? "orange" : "green";
+        s.style.fontWeight = "bold";
+    });
+}
+predict(); 
+
+</script> 
+
+</body>
+</html>

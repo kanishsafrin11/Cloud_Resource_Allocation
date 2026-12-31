@@ -1,0 +1,99 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Model Evaluation Dashboard</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #eef2f7;
+            padding: 30px;
+            text-align: center;
+        }
+        h2 { color: #173b65; }
+        .card {
+            background: white;
+            padding: 25px;
+            margin: 20px auto;
+            max-width: 500px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px #ccd3dc;
+        }
+        .value {
+            font-size: 30px;
+            font-weight: bold;
+            color: #1769aa;
+        }
+        button {
+            background: #1769aa;
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<h2>AI Model Evaluation Dashboard</h2>
+
+<div class="card">
+    <h3>Model Name</h3>
+    <p id="model">Loading...</p>
+</div>
+
+<div class="card">
+    <h3>Mean Absolute Error (MAE)</h3>
+    <p class="value" id="mae">--</p>
+</div>
+
+<div class="card">
+    <h3>Mean Squared Error (MSE)</h3>
+    <p class="value" id="mse">--</p>
+</div>
+
+<div class="card">
+    <h3>R2 Score</h3>
+    <p class="value" id="r2">--</p>
+</div>
+
+<button onclick="loadMetrics()">Refresh Results</button>
+
+<script>
+async function loadMetrics() {
+    const button = document.querySelector("button");
+    button.disabled = true;
+    button.textContent = "Refreshing...";
+
+    try {
+        const response = await fetch("/api/evaluation");
+
+        if (!response.ok) {
+            throw new Error("API connection failed");
+        }
+
+        const data = await response.json();
+
+        document.getElementById("model").textContent =
+            data.model_name;
+
+        document.getElementById("mae").textContent = data.mae;
+        document.getElementById("mse").textContent = data.mse;
+        document.getElementById("r2").textContent = data.r2_score;
+
+    } catch (error) {
+        console.error(error);
+        document.getElementById("model").textContent =
+            "Error loading results. Check Flask API.";
+    } finally {
+        button.disabled = false;
+        button.textContent = "Refresh Results";
+    }
+}
+
+loadMetrics();
+</script>
+
+</body>
+</html>

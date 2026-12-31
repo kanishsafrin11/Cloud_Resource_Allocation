@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Memory Monitoring</title>
+</head>
+<body>
+    <h2>Memory Monitoring</h2>
+
+    <p>Total RAM: <span id="total">0</span> GB</p>
+    <p>Used RAM: <span id="used">0</span> GB</p>
+    <h3>Memory Usage: <span id="usage">0</span>%</h3>
+
+    <button onclick="getMemory()">Refresh Memory</button>
+    <br><br>
+    <a href="/dashboard">Back to Dashboard</a>
+
+    <script>
+        function getMemory() {
+            fetch("/api/memory")
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById("total").innerText = data.total;
+                document.getElementById("used").innerText = data.used;
+                document.getElementById("usage").innerText = data.percentage;
+            });
+        }
+
+        getMemory();
+        setInterval(getMemory, 2000);
+    </script>
+</body>
+</html>

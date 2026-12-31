@@ -1,0 +1,152 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>Performance Analysis</title>
+<style>
+body {
+    font-family: Arial;
+    background: #eef2f7;
+    padding: 30px;
+    text-align: center;
+}
+h2 { color: #173b65; }
+.card {
+    background: white;
+    padding: 20px;
+    margin: 20px auto;
+    max-width: 600px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px #ccc;
+}
+.value { font-size: 25px; color: #173b65; font-weight: bold; }
+.status { font-weight: bold; }
+button {
+    padding: 12px 22px;
+    background: #173b65;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+canvas { width: 100%; max-width: 550px; height: 250px; }
+</style>
+</head>
+<body>
+
+<h2>Cloud Resource Performance Analysis</h2>
+
+<div class="card">
+    <h3>CPU Usage</h3>
+    <p class="value" id="cpuValue">0%</p>
+    <p>Status: <span id="cpuStatus">Loading...</span></p>
+    <canvas id="cpuGraph" width="550" height="250"></canvas>
+</div>
+
+<div class="card">
+    <h3>Memory Usage</h3>
+    <p class="value" id="memoryValue">0%</p>
+    <p>Status: <span id="memoryStatus">Loading...</span></p>
+    <canvas id="memoryGraph" width="550" height="250"></canvas>
+</div>
+
+<div class="card">
+    <h3>AI Predicted Resource Demand</h3>
+    <p class="value" id="predictionValue">Loading...</p>
+    <p>Status: <span id="predictionStatus">Loading...</span></p>
+    <p>Prediction generated using the trained ML model.</p>
+</div>
+
+<button onclick="update()">Refresh Performance</button>
+
+<script>
+let cpuValues = [];
+let memoryValues = [];
+
+function draw(id, values) {
+    const canvas = document.getElementById(id);
+    const ctx = canvas.getContext("2d");
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    ctx.beginPath();
+    ctx.moveTo(30, 10);
+    ctx.lineTo(30, 210);
+    ctx.lineTo(530, 210);
+    ctx.stroke();
+
+    values.forEach((v, i) => {
+        let x = 45 + i * 48;
+        let y = 210 - v * 1.8;
+
+        ctx.fillStyle = id === "cpuGraph" ? "#2196F3" : "#9C27B0";
+        ctx.fillRect(x, y, 25, 210 - y);
+    });
+}
+
+async function update() {
+    try {
+        const [a, b, c] = await Promise.all([
+            fetch("/api/cpu"),
+            fetch("/api/memory"),
+            fetch("/api/prediction")
+        ]);
+
+        if (!a.ok || !b.ok || !c.ok) {
+            throw new Error("API request failed");
+        }
+
+        const cpu = await a.json();
+        const memory = await b.json();
+        const prediction = await c.json();
+
+        let cpuUsage = Number(cpu.cpu_usage);
+        let memoryUsage = Number(memory.percentage);
+        let predicted = Number(prediction.predicted_demand);
+
+        document.getElementById("cpuValue").textContent =
+            cpuUsage.toFixed(1) + "%";
+
+        document.getElementById("memoryValue").textContent =
+            memoryUsage.toFixed(1) + "%";
+
+        document.getElementById("cpuStatus").textContent =
+            cpuUsage >= 70 ? "High" : "Normal";
+
+        document.getElementById("memoryStatus").textContent =
+            memoryUsage >= 80 ? "High" : "Normal";
+
+        document.getElementById("predictionValue").textContent =
+            predicted.toFixed(2) + "%";
+
+        document.getElementById("predictionStatus").textContent =
+            prediction.status;
+
+        cpuValues.push(cpuUsage);
+        memoryValues.push(memoryUsage);
+
+        if (cpuValues.length > 10) {
+            cpuValues.shift();
+            memoryValues.shift();
+        }
+
+        draw("cpuGraph", cpuValues);
+        draw("memoryGraph", memoryValues);
+
+    } catch (error) {
+        console.error(error);
+        document.getElementById("predictionStatus").textContent =
+            "Data unavailable";
+    }
+}
+
+setInterval(update, 3000);
+update();
+</script>
+<h2>Actual vs Predicted Demand</h2>
+
+<img src="{{ url_for('static', filename='performance_comparison.png') }}"
+     width="700"
+     alt="Performance Comparison Graph">
+</body>
+</html>

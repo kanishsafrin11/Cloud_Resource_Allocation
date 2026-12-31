@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>CPU Monitoring</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #eef2f7;
+            text-align: center;
+            padding: 40px;
+        }
+        .card {
+            background: white;
+            padding: 30px;
+            margin: auto;
+            width: 60%;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px #ccc;
+        }
+        h1 { color: #172554; }
+        .value {
+            font-size: 45px;
+            color: #2563eb;
+            font-weight: bold;
+        }
+        .status {
+            font-size: 22px;
+            margin: 15px;
+        }
+        button {
+            background: #2563eb;
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>CPU Monitoring</h1>
+        <p>Real-Time CPU Utilization</p>
+
+        <div class="value" id="cpu">0%</div>
+        <div class="status" id="status">Loading...</div>
+
+        <button onclick="getCPU()">Refresh CPU</button>
+        <br><br>
+        <a href="/dashboard">Back to Dashboard</a>
+    </div>
+
+    <script>
+        async function getCPU() {
+            const response = await fetch('/api/cpu');
+            const data = await response.json();
+
+            document.getElementById('cpu').innerText =
+                data.cpu_usage + '%';
+
+            document.getElementById('status').innerText =
+                'Status: ' + data.status;
+        }
+
+        getCPU();
+        setInterval(getCPU, 2000);
+    </script>
+</body>
+</html>

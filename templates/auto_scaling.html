@@ -1,0 +1,143 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Intelligent Auto Scaling</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #eef2f7;
+            padding: 30px;
+            color: #243247;
+        }
+
+        h2 {
+            text-align: center;
+            color: #173b65;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            margin: 20px auto;
+            max-width: 500px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px #ccd3dc;
+        }
+
+        button {
+            display: block;
+            margin: 20px auto;
+            padding: 12px 25px;
+            background: #1769aa;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        #decision {
+            text-align: center;
+            color: #1769aa;
+        }
+    </style>
+</head>
+
+<body>
+
+<h2>Intelligent Automatic Resource Scaling</h2>
+
+<div class="card">
+
+    <h3>CPU Usage: <span id="cpu">--</span>%</h3>
+
+    <h3>Memory Usage: <span id="memory">--</span>%</h3>
+
+    <h3>AI Predicted Demand: <span id="prediction">--</span>%</h3>
+
+    <h3>Scaling Decision:</h3>
+
+    <h2 id="decision">Waiting...</h2>
+
+    <h3>Virtual Server Capacity:
+        <span id="servers">2</span>
+    </h3>
+
+    <p id="message">Waiting for system analysis...</p>
+
+</div>
+
+<button onclick="checkScaling()">Check Scaling Now</button>
+
+<a href="/dashboard">Back to Dashboard</a>
+
+<script>
+
+let serverCapacity = 2;
+
+async function checkScaling() {
+
+    try {
+
+        const cpuResponse = await fetch("/api/cpu");
+        const cpuData = await cpuResponse.json();
+
+        const memoryResponse = await fetch("/api/memory");
+        const memoryData = await memoryResponse.json();
+
+        const predictionResponse = await fetch("/api/prediction");
+        const predictionData = await predictionResponse.json();
+
+        let cpu = cpuData.cpu_usage;
+        let memory = memoryData.percentage;
+        let prediction = predictionData.predicted_demand;
+
+        document.getElementById("cpu").innerText = cpu;
+        document.getElementById("memory").innerText = memory;
+        document.getElementById("prediction").innerText = prediction;
+
+        let decision = "Maintain";
+        let message = "Current server capacity is sufficient.";
+
+        if (cpu >= 70 || memory >= 80 || prediction >= 70) {
+
+            decision = "Scale Up";
+
+            serverCapacity = Math.min(5, serverCapacity + 1);
+
+            message = "High workload detected. Virtual server capacity increased.";
+
+        } else if (cpu <= 30 && memory <= 40 && prediction < 40) {
+
+            decision = "Scale Down";
+
+            serverCapacity = Math.max(1, serverCapacity - 1);
+
+            message = "Low workload detected. Virtual server capacity reduced.";
+
+        }
+
+        document.getElementById("decision").innerText = decision;
+
+        document.getElementById("servers").innerText =
+            serverCapacity;
+
+        document.getElementById("message").innerText = message;
+
+    } catch (error) {
+
+        document.getElementById("message").innerText =
+            "Unable to fetch resource information.";
+
+    }
+
+}
+
+checkScaling();
+setInterval(checkScaling, 5000);
+
+</script>
+
+</body>
+</html>

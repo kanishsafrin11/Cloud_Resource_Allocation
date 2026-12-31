@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dynamic Resource Allocation</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #eef2f7;
+            padding: 30px;
+            color: #243247;
+        }
+        h2 {
+            text-align: center;
+            color: #173b65;
+        }
+        .card {
+            background: white;
+            padding: 18px;
+            margin: 15px auto;
+            max-width: 500px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px #ccd3dc;
+        }
+        button {
+            display: block;
+            margin: 25px auto;
+            padding: 13px 25px;
+            background: #1769aa;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+        #result {
+            text-align: center;
+            color: #1769aa;
+        }
+        a {
+            display: block;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+
+<h2>Dynamic Resource Allocation</h2>
+
+<div class="card">
+    <p>CPU Usage: <span id="cpu">--</span>%</p>
+    <p>Memory Usage: <span id="memory">--</span>%</p>
+    <p>AI Prediction: <span id="prediction">--</span>%</p>
+</div>
+
+<button onclick="allocateResources()">
+    Allocate Resources
+</button>
+
+<div class="card">
+    <h3 id="result">Waiting for allocation...</h3>
+    <p>Allocation Level: <span id="level">--</span></p>
+    <p>Virtual CPU: <span id="vcpu">--</span></p>
+    <p>Virtual RAM: <span id="ram">--</span> MB</p>
+    <p>Action: <span id="action">--</span></p>
+    <p>Mode: Simulation</p>
+</div>
+
+<a href="/dashboard">Back to Dashboard</a>
+
+<script>
+async function getUsage() {
+    try {
+        const response = await fetch("/api/cpu");
+        const data = await response.json();
+        document.getElementById("cpu").innerText =
+            data.cpu_usage;
+
+        const memoryResponse = await fetch("/api/memory");
+        const memoryData = await memoryResponse.json();
+
+        document.getElementById("memory").innerText =
+            memoryData.percentage;
+    } catch (error) {
+        console.log("Usage unavailable", error);
+    }
+}
+
+async function updatePrediction() {
+    try {
+        const response = await fetch("/api/prediction");
+        const data = await response.json();
+
+        document.getElementById("prediction").innerText =
+            data.predicted_demand;
+    } catch (error) {
+        console.log("Prediction unavailable", error);
+    }
+}
+
+async function allocateResources() {
+    const result = document.getElementById("result");
+    result.innerText = "Allocating resources...";
+
+    try {
+        const response = await fetch("/api/allocate", {
+            method: "POST"
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error("Allocation failed");
+        }
+
+        document.getElementById("cpu").innerText =
+            data.cpu_usage;
+
+        document.getElementById("memory").innerText =
+            data.memory_usage;
+
+        document.getElementById("prediction").innerText =
+            data.predicted_demand;
+
+        document.getElementById("level").innerText =
+            data.allocation_level;
+
+        document.getElementById("vcpu").innerText =
+            data.allocated_vcpu;
+
+        document.getElementById("ram").innerText =
+            data.allocated_memory_mb;
+
+        document.getElementById("action").innerText =
+            data.action;
+
+        result.innerText = "Resource Allocation Successful!";
+
+    } catch (error) {
+        result.innerText = "Error: " + error.message;
+    }
+}
+
+getUsage();
+updatePrediction();
+setInterval(getUsage, 3000);
+setInterval(updatePrediction, 3000);
+</script>
+
+</body>
+</html>

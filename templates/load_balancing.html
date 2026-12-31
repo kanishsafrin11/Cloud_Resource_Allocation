@@ -1,0 +1,151 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Intelligent Load Balancing</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #eef2f7;
+            padding: 30px;
+            color: #243247;
+        }
+        h2 { text-align: center; color: #173b65; }
+        .server {
+            background: white;
+            padding: 20px;
+            margin: 20px auto;
+            max-width: 500px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px #ccd3dc;
+        }
+        .bar {
+            background: #ddd;
+            height: 20px;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .fill {
+            height: 100%;
+            width: 0%;
+            background: #1769aa;
+            transition: width 0.5s;
+        }
+        button {
+            display: block;
+            margin: 25px auto;
+            padding: 13px 25px;
+            background: #1769aa;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+        #result { text-align: center; color: #1769aa; }
+        .info {
+            text-align: center;
+            background: white;
+            padding: 15px;
+            margin: 20px auto;
+            max-width: 500px;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<h2>Intelligent Cloud Load Balancing</h2>
+
+<div class="server">
+    <h3>Virtual Server 1</h3>
+    <p>CPU Load: <span id="s1">0</span>%</p>
+    <div class="bar"><div class="fill" id="bar1"></div></div>
+    <p>Status: <span id="status1">Waiting</span></p>
+</div>
+
+<div class="server">
+    <h3>Virtual Server 2</h3>
+    <p>CPU Load: <span id="s2">0</span>%</p>
+    <div class="bar"><div class="fill" id="bar2"></div></div>
+    <p>Status: <span id="status2">Waiting</span></p>
+</div>
+
+<div class="server">
+    <h3>Virtual Server 3</h3>
+    <p>CPU Load: <span id="s3">0</span>%</p>
+    <div class="bar"><div class="fill" id="bar3"></div></div>
+    <p>Status: <span id="status3">Waiting</span></p>
+</div>
+
+<div class="info">
+    <p>AI Predicted Demand: <b id="prediction">--</b></p>
+    <p>Tasks Distributed: <b id="tasks">--</b></p>
+    <p>Algorithm: <b id="algorithm">--</b></p>
+    <p>Mode: Simulation</p>
+</div>
+
+<button id="balanceButton" onclick="balanceLoad()">
+    Distribute Workload
+</button>
+
+<h3 id="result">Waiting for workload...</h3>
+
+<p style="text-align:center">
+    <a href="/dashboard">Back to Dashboard</a>
+</p>
+
+<script>
+async function balanceLoad() {
+    const button = document.getElementById("balanceButton");
+    const result = document.getElementById("result");
+
+    button.disabled = true;
+    result.textContent = "Processing workload...";
+
+    try {
+        const response = await fetch("/api/load-balance", {
+            method: "POST"
+        });
+
+        if (!response.ok) {
+            throw new Error("Backend API error");
+        }
+
+        const data = await response.json();
+
+        data.servers.forEach((load, index) => {
+            const number = index + 1;
+
+            document.getElementById("s" + number).textContent =
+                load.toFixed(1);
+
+            document.getElementById("bar" + number).style.width =
+                load + "%";
+
+            document.getElementById("status" + number).textContent =
+                load >= 70 ? "High" : load >= 40 ? "Normal" : "Low";
+        });
+
+        document.getElementById("prediction").textContent =
+            data.predicted_demand + "%";
+
+        document.getElementById("tasks").textContent =
+            data.tasks_distributed;
+
+        document.getElementById("algorithm").textContent =
+            data.algorithm;
+
+        result.textContent =
+            "Workload successfully distributed across 3 virtual servers!";
+
+    } catch (error) {
+        console.error(error);
+        result.textContent = "Error: Unable to distribute workload. Check Flask terminal.";
+    } finally {
+        button.disabled = false;
+    }
+}
+</script>
+
+</body>
+</html>
