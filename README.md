@@ -16,8 +16,10 @@ A web application that distributes workload across virtual servers using AI-base
 - Machine Learning
 
 ## How to Run
+```bash
 pip install -r requirements.txt
-python app.py 
+python app.py
+``` 
 ## Project Structure
 
 ```text
